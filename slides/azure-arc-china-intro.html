@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azure Arc 介绍 — Azure China 21Vianet</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1e40af;
+    --accent: #f59e0b;
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --green: #22c55e;
+    --red: #ef4444;
+    --purple: #a78bfa;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; overflow:hidden; font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; background: var(--bg); color: var(--text); }
+
+  .slide {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    padding: 50px 72px;
+    animation: fadeIn 0.4s ease;
+    position: relative;
+  }
+  .slide.active { display: flex; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+  .slide.title-slide {
+    background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 50%, #1a1a2e 100%);
+  }
+  .slide.title-slide h1 {
+    font-size: 3em;
+    background: linear-gradient(90deg, #60a5fa, #a78bfa, #f472b6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-align: center;
+    margin-bottom: 30px;
+    line-height: 1.3;
+  }
+  .slide.title-slide .speaker {
+    text-align: center;
+    margin-top: 30px;
+    line-height: 1.9;
+  }
+  .slide.title-slide .speaker .name {
+    font-size: 1.6em;
+    color: #f1f5f9;
+    font-weight: 600;
+  }
+  .slide.title-slide .speaker .role {
+    color: var(--muted);
+    font-size: 1.15em;
+    margin-top: 6px;
+  }
+
+  .slide.section-slide {
+    background: linear-gradient(135deg, var(--primary-dark), #0f172a);
+  }
+  .slide.section-slide h2 {
+    font-size: 2.6em;
+    color: #93c5fd;
+    text-align: center;
+  }
+  .slide.section-slide .section-num {
+    font-size: 5em;
+    font-weight: 900;
+    color: rgba(96,165,250,0.15);
+    position: absolute;
+    top: 60px;
+    right: 80px;
+  }
+  .slide.section-slide .section-desc {
+    color: var(--muted);
+    font-size: 1.1em;
+    margin-top: 16px;
+    text-align: center;
+  }
+
+  .slide h2 {
+    font-size: 1.9em;
+    margin-bottom: 28px;
+    color: #93c5fd;
+    align-self: flex-start;
+    width: 100%;
+  }
+  .slide h3 {
+    font-size: 1.3em;
+    margin: 14px 0 8px;
+    color: var(--accent);
+  }
+
+  .content {
+    width: 100%;
+    max-width: 1180px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  ul { list-style: none; padding: 0; }
+  ul li {
+    padding: 8px 0 8px 28px;
+    position: relative;
+    font-size: 1.08em;
+    line-height: 1.55;
+    color: #e2e8f0;
+  }
+  ul li::before {
+    content: '▸';
+    position: absolute;
+    left: 6px;
+    color: var(--accent);
+    font-weight: bold;
+  }
+  ul li strong { color: #93c5fd; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    width: 100%;
+    max-width: 1180px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 22px;
+    width: 100%;
+    max-width: 1180px;
+  }
+  .grid-4 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 18px;
+    width: 100%;
+    max-width: 1180px;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 22px 24px;
+    border: 1px solid rgba(148,163,184,0.15);
+    transition: transform 0.2s;
+  }
+  .card:hover { transform: translateY(-4px); border-color: var(--primary); }
+  .card h3 { margin-top: 0; }
+  .card ul li { font-size: 0.98em; padding: 5px 0 5px 22px; }
+
+  .code-block {
+    background: #0d1117;
+    border-radius: 8px;
+    padding: 18px 22px;
+    font-family: 'Fira Code', 'Cascadia Code', Consolas, monospace;
+    font-size: 0.9em;
+    line-height: 1.6;
+    color: #c9d1d9;
+    overflow-x: auto;
+    border: 1px solid #30363d;
+    white-space: pre-wrap;
+    max-width: 1180px;
+    width: 100%;
+  }
+  .code-block .comment { color: #8b949e; }
+  .code-block .keyword { color: #ff7b72; }
+  .code-block .string  { color: #a5d6ff; }
+  .code-block .flag    { color: #7ee787; }
+
+  .compare-table {
+    width: 100%;
+    max-width: 1180px;
+    border-collapse: collapse;
+    margin: 10px 0;
+  }
+  .compare-table th {
+    background: var(--primary-dark);
+    padding: 12px 18px;
+    text-align: left;
+    font-size: 1em;
+    border-bottom: 2px solid var(--primary);
+  }
+  .compare-table td {
+    padding: 10px 18px;
+    border-bottom: 1px solid rgba(148,163,184,0.15);
+    font-size: 0.98em;
+    color: #cbd5e1;
+    vertical-align: top;
+  }
+  .compare-table tr:hover td { background: rgba(37,99,235,0.08); }
+
+  .timeline { width: 100%; max-width: 1180px; }
+  .timeline-item { display: flex; align-items: flex-start; margin-bottom: 10px; }
+  .timeline-dot {
+    min-width: 40px;
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 1.3em;
+    text-align: center;
+  }
+  .timeline-content {
+    background: var(--card);
+    border-radius: 8px;
+    padding: 12px 20px;
+    flex: 1;
+    border-left: 3px solid var(--primary);
+    font-size: 1.05em;
+  }
+
+  .icon { font-size: 1.8em; margin-bottom: 10px; display: block; }
+
+  .highlight-box {
+    background: rgba(37,99,235,0.12);
+    border: 1px solid var(--primary);
+    border-radius: 12px;
+    padding: 20px 28px;
+    margin: 14px 0;
+    width: 100%;
+    max-width: 1180px;
+  }
+  .highlight-box.warn { background: rgba(245,158,11,0.1); border-color: var(--accent); }
+  .highlight-box.green { background: rgba(34,197,94,0.1); border-color: var(--green); }
+  .highlight-box.red { background: rgba(239,68,68,0.1); border-color: var(--red); }
+
+  .nav {
+    position: fixed; bottom: 24px; right: 32px;
+    display: flex; gap: 12px; z-index: 100;
+  }
+  .nav button {
+    background: var(--primary); color: white; border: none;
+    width: 46px; height: 46px; border-radius: 50%;
+    font-size: 1.2em; cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav button:hover { background: var(--primary-dark); transform: scale(1.1); }
+  .nav button:disabled { opacity: 0.3; cursor: default; transform: none; }
+
+  .progress {
+    position: fixed; top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary), #a78bfa);
+    transition: width 0.3s; z-index: 100;
+  }
+
+  .page-num {
+    position: fixed; bottom: 30px; left: 40px;
+    color: var(--muted); font-size: 0.9em; z-index: 100;
+  }
+
+  .flow {
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px; flex-wrap: wrap; margin: 20px 0;
+  }
+  .flow-step {
+    background: var(--card);
+    border: 1px solid var(--primary);
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-weight: 600;
+    font-size: 1em;
+    text-align: center;
+  }
+  .flow-arrow { color: var(--accent); font-size: 1.4em; }
+
+  .big-num {
+    font-size: 3.4em;
+    font-weight: 900;
+    background: linear-gradient(135deg, #60a5fa, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+  }
+
+  .arch {
+    width: 100%; max-width: 1180px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .arch-layer {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 16px 22px;
+    border: 1px solid rgba(148,163,184,0.2);
+  }
+  .arch-layer.azure {
+    background: linear-gradient(90deg, rgba(37,99,235,0.22), rgba(167,139,250,0.18));
+    border-color: var(--primary);
+  }
+  .arch-layer.arc {
+    background: rgba(245,158,11,0.12);
+    border-color: var(--accent);
+  }
+  .arch-layer .label {
+    font-weight: 700; color: #93c5fd; margin-bottom: 10px; font-size: 1.05em;
+  }
+  .arch-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .arch-box {
+    background: rgba(15,23,42,0.6);
+    border: 1px solid rgba(148,163,184,0.25);
+    border-radius: 8px;
+    padding: 10px 16px;
+    flex: 1;
+    min-width: 180px;
+    text-align: center;
+    font-size: 0.98em;
+  }
+  .arch-box strong { color: var(--accent); display: block; margin-bottom: 2px; }
+  .arch-down { text-align: center; color: var(--accent); font-size: 1.6em; line-height: 0.6; }
+
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 12px;
+    background: rgba(96,165,250,0.18); color: #93c5fd;
+    font-size: 0.82em; margin-right: 6px;
+  }
+  .badge.green { background: rgba(34,197,94,0.18); color: #86efac; }
+  .badge.orange { background: rgba(245,158,11,0.18); color: #fcd34d; }
+
+  .price-callout {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: center;
+    background: var(--card);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 14px 22px;
+    margin: 10px 0;
+    font-size: 1em;
+  }
+  .price-callout .price {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 1.25em;
+    white-space: nowrap;
+  }
+  .price-callout .label { color: #e2e8f0; }
+  .price-callout .hint { color: var(--muted); font-size: 0.88em; margin-top: 2px; display: block; }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+<div class="page-num" id="pageNum"></div>
+
+<!-- 1: Title -->
+<div class="slide title-slide active">
+  <h1>Azure Arc 介绍<br><span style="font-size:0.7em;">面向混合与多云的统一管理平面</span></h1>
+  <div class="speaker">
+    <div class="name">马腾</div>
+    <div class="role">Solution Engineer · 微软（中国）有限公司</div>
+  </div>
+</div>
+
+<!-- 2: Agenda -->
+<div class="slide">
+  <h2>📋 今天我们会聊什么</h2>
+  <div class="timeline">
+    <div class="timeline-item"><div class="timeline-dot">1</div><div class="timeline-content"><strong>背景：</strong>混合云现实与管理挑战</div></div>
+    <div class="timeline-item"><div class="timeline-dot">2</div><div class="timeline-content"><strong>Azure Arc 是什么：</strong>核心理念、架构、支持的资源</div></div>
+    <div class="timeline-item"><div class="timeline-dot">3</div><div class="timeline-content"><strong>核心能力：</strong>Servers / Kubernetes / Data Services / SQL Server / 统一治理</div></div>
+    <div class="timeline-item"><div class="timeline-dot">4</div><div class="timeline-content"><strong>Azure China 21V 上的 Arc：</strong>可用性、网络、合规</div></div>
+    <div class="timeline-item"><div class="timeline-dot">5</div><div class="timeline-content"><strong>典型场景与 Onboarding：</strong>常见落地模式与接入示例</div></div>
+    <div class="timeline-item"><div class="timeline-dot">6</div><div class="timeline-content"><strong>计费逻辑与举例</strong></div></div>
+    <div class="timeline-item"><div class="timeline-dot">7</div><div class="timeline-content"><strong>最佳实践 & Q&A</strong></div></div>
+  </div>
+</div>
+
+<!-- 3: Section 1 -->
+<div class="slide section-slide">
+  <span class="section-num">01</span>
+  <h2>背景：为什么需要 Azure Arc？</h2>
+  <div class="section-desc">从"单一云"到"混合 + 多云 + 边缘"的现实</div>
+</div>
+
+<!-- 4: Hybrid Reality -->
+<div class="slide">
+  <h2>今天企业 IT 的真实样子</h2>
+  <div class="grid-3">
+    <div class="card">
+      <span class="icon">🏢</span>
+      <h3>本地数据中心</h3>
+      <ul>
+        <li>大量物理服务器、VMware / Hyper-V</li>
+        <li>核心系统、历史数据不能轻易上云</li>
+        <li>合规、低延迟要求</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="icon">☁️</span>
+      <h3>多云并存</h3>
+      <ul>
+        <li>Azure + 其他公有云（AWS / 阿里云 等）</li>
+        <li>不同团队、不同部门各自选型</li>
+        <li>管理工具与身份体系各不相同</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="icon">🏭</span>
+      <h3>边缘与分支</h3>
+      <ul>
+        <li>工厂、门店、分支机构本地计算</li>
+        <li>IoT 网关、边缘 Kubernetes 集群</li>
+        <li>数量多、分布广、运维难</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 5: Pain Points -->
+<div class="slide">
+  <h2>跨环境管理带来的核心痛点</h2>
+  <div class="grid-2">
+    <div class="card">
+      <h3>🧩 管理工具碎片化</h3>
+      <ul>
+        <li>本地一套、每朵云一套工具和控制台</li>
+        <li>监控、日志、补丁、备份都要重复建设</li>
+        <li>运维成本高、学习曲线陡</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🔐 安全与合规难统一</h3>
+      <ul>
+        <li>策略 (Policy) 难跨环境统一下发</li>
+        <li>身份、权限 (RBAC) 管理分散</li>
+        <li>漏洞、合规基线检查不一致</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>👀 可见性不足</h3>
+      <ul>
+        <li>资产台账不准、"幽灵资源"多</li>
+        <li>跨环境统一指标、告警缺失</li>
+        <li>排障需要在多控制台来回跳</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🚀 云能力无法下沉</h3>
+      <ul>
+        <li>Azure PaaS（如 SQL MI、AKS）好用，但只在云上</li>
+        <li>本地 / 其他云拿不到这些现代化能力</li>
+        <li>创新速度被底层基础设施拖慢</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 6: Section 2 -->
+<div class="slide section-slide">
+  <span class="section-num">02</span>
+  <h2>Azure Arc 是什么</h2>
+  <div class="section-desc">把 Azure 控制平面延伸到任何地方</div>
+</div>
+
+<!-- 7: Definition + What it isn't -->
+<div class="slide">
+  <h2>一句话理解 Azure Arc</h2>
+  <div class="highlight-box">
+    <div style="font-size:1.2em; line-height:1.7;">
+      Azure Arc 把 <strong style="color:#fcd34d;">Azure 控制平面延伸到 Azure 之外</strong>：
+      运行在<strong style="color:#93c5fd;">本地、其他公有云、边缘</strong>的服务器 / Kubernetes / 数据库，
+      都能像 Azure 原生资源一样，出现在 Azure 门户里，被<strong style="color:#93c5fd;">统一治理、监控、保护</strong>。
+    </div>
+  </div>
+  <h3 style="margin-top:18px;">常见误解澄清</h3>
+  <table class="compare-table">
+    <tr><th style="width:40%;">误解</th><th>事实</th></tr>
+    <tr><td>Arc = 把本地机器"迁移"到 Azure</td><td>❌ 机器仍在原处运行，Arc 只是把<strong>管理面</strong>连到 Azure</td></tr>
+    <tr><td>Arc = 虚拟化平台 / Hypervisor</td><td>❌ 不替换 VMware / Hyper-V，它在操作系统之上做<strong>纳管</strong></td></tr>
+    <tr><td>启用 Arc 后数据会离开本地</td><td>✅ 业务数据仍在本地；只有<strong>元数据、心跳、日志等遥测</strong>上报</td></tr>
+    <tr><td>必须把所有资源都接入</td><td>✅ 可按需纳管，粒度到单台服务器 / 单个集群</td></tr>
+  </table>
+</div>
+
+<!-- 8: Architecture -->
+<div class="slide">
+  <h2>Azure Arc 总体架构</h2>
+  <div class="arch">
+    <div class="arch-layer azure">
+      <div class="label">☁️ Azure 控制平面（Azure China 21V）</div>
+      <div class="arch-row">
+        <div class="arch-box"><strong>ARM</strong>资源模型</div>
+        <div class="arch-box"><strong>Azure Policy</strong>策略治理</div>
+        <div class="arch-box"><strong>Azure Monitor</strong>监控日志</div>
+        <div class="arch-box"><strong>Defender for Cloud</strong>安全</div>
+        <div class="arch-box"><strong>RBAC / Entra ID</strong>身份权限</div>
+      </div>
+    </div>
+    <div class="arch-down">▼  出站 HTTPS (443)  ▼</div>
+    <div class="arch-layer arc">
+      <div class="label">🧩 Azure Arc Agent 层（运行在客户环境中）</div>
+      <div class="arch-row">
+        <div class="arch-box"><strong>Connected Machine Agent</strong>服务器</div>
+        <div class="arch-box"><strong>Arc K8s Agent</strong>Kubernetes 集群</div>
+        <div class="arch-box"><strong>Data Controller</strong>Arc Data Services</div>
+        <div class="arch-box"><strong>SQL Server Ext.</strong>SQL 纳管</div>
+      </div>
+    </div>
+    <div class="arch-layer">
+      <div class="label">🏢 客户基础设施（任意位置）</div>
+      <div class="arch-row">
+        <div class="arch-box">本地物理机 / VMware</div>
+        <div class="arch-box">其他公有云 VM</div>
+        <div class="arch-box">本地 / 边缘 K8s</div>
+        <div class="arch-box">SQL Server 实例</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 9: Supported Resources -->
+<div class="slide">
+  <h2>Azure Arc 支持纳管的资源类型</h2>
+  <div class="grid-4">
+    <div class="card">
+      <span class="icon">🖥️</span>
+      <h3>Arc-enabled Servers</h3>
+      <ul>
+        <li>Windows / Linux 物理机或 VM</li>
+        <li>任意云、任意位置</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="icon">☸️</span>
+      <h3>Arc-enabled Kubernetes</h3>
+      <ul>
+        <li>任意 CNCF 认证 K8s 集群</li>
+        <li>AKS / OpenShift / K3s / Rancher…</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="icon">🗄️</span>
+      <h3>Arc-enabled Data Services</h3>
+      <ul>
+        <li><strong>SQL Managed Instance</strong>（运行于 Arc K8s 之上）</li>
+        <li>为本地 / 边缘提供云端一致的托管数据库体验</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="icon">🧮</span>
+      <h3>Arc-enabled SQL Server</h3>
+      <ul>
+        <li>纳管已有 SQL Server 实例</li>
+        <li>获得云端治理与安全能力</li>
+      </ul>
+    </div>
+  </div>
+  <div class="highlight-box" style="margin-top:18px;">
+    其他扩展场景：<span class="badge">VMware vSphere</span><span class="badge">SCVMM</span><span class="badge">Azure Local</span><span class="badge">Machine Learning</span><span class="badge">App Services / Functions on Arc K8s</span>
+    <div style="color:var(--muted); margin-top:8px; font-size:0.92em;">在中国区以 Servers / Kubernetes / SQL Server 为主；其他能力可用性以官方中国区文档为准。</div>
+  </div>
+</div>
+
+<!-- 10: Section 3 -->
+<div class="slide section-slide">
+  <span class="section-num">03</span>
+  <h2>核心能力详解</h2>
+  <div class="section-desc">Servers · Kubernetes · Data · SQL Server · 统一治理</div>
+</div>
+
+<!-- 11: Arc Servers -->
+<div class="slide">
+  <h2>🖥️ Arc-enabled Servers：让本地 / 其他云机器"云原生化"</h2>
+  <div class="grid-2">
+    <div>
+      <h3>安装即启用</h3>
+      <ul>
+        <li>在 Windows / Linux 上安装 <strong>Azure Connected Machine Agent</strong></li>
+        <li>注册到指定的 Azure 订阅 / 资源组</li>
+        <li>机器出现在 Azure 门户，可用 ARM 模型管理</li>
+      </ul>
+      <h3>立即解锁的能力</h3>
+      <ul>
+        <li><strong>Azure Policy</strong>：基线合规、审计、禁止不合规配置</li>
+        <li><strong>Azure Monitor / Log Analytics</strong>：统一日志与指标</li>
+        <li><strong>Update Manager</strong>：集中补丁管理</li>
+        <li><strong>Defender for Servers</strong>：EDR、漏洞扫描</li>
+        <li><strong>Machine Configuration</strong>：期望状态配置</li>
+      </ul>
+    </div>
+    <div>
+      <div class="card">
+        <h3>典型价值</h3>
+        <ul>
+          <li>不做迁移，也能享受云端治理</li>
+          <li>资产清单、合规报表一键生成</li>
+          <li>老旧 Windows / Linux 也能纳入现代安全体系</li>
+        </ul>
+      </div>
+      <div class="highlight-box green" style="margin-top:14px;">
+        <strong>一句话：</strong>本地 / 其他云的服务器，也能拥有 Azure VM 一样的管理体验。
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 12: Arc K8s -->
+<div class="slide">
+  <h2>☸️ Arc-enabled Kubernetes：统一治理一切 K8s 集群</h2>
+  <div class="grid-2">
+    <div>
+      <h3>纳管范围</h3>
+      <ul>
+        <li>任何 CNCF 认证的 K8s：AKS、OpenShift、K3s、Rancher、EKS、GKE…</li>
+        <li>本地、边缘、其他公有云均可</li>
+      </ul>
+      <h3>核心能力</h3>
+      <ul>
+        <li><strong>GitOps (Flux v2)</strong>：声明式配置与应用分发</li>
+        <li><strong>Azure Policy for K8s</strong>：基于 OPA / Gatekeeper 的合规</li>
+        <li><strong>Azure Monitor Container Insights</strong></li>
+        <li><strong>Defender for Containers</strong>：镜像 / 运行时安全</li>
+        <li><strong>Custom Locations + Extensions</strong>：一键启用上层服务</li>
+      </ul>
+    </div>
+    <div>
+      <div class="card">
+        <h3>可部署到 Arc K8s 的上层服务</h3>
+        <ul>
+          <li>Arc-enabled Data Services（SQL MI）</li>
+          <li>Azure Machine Learning on Arc</li>
+          <li>Event Grid / App Services / Functions on K8s</li>
+          <li>Azure Container Apps on Arc</li>
+        </ul>
+      </div>
+      <div class="highlight-box" style="margin-top:14px;">
+        核心价值：<strong>一次纳管，集中下发策略与应用</strong>，同时让 Azure PaaS 能力在本地可用。
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 13: Arc Data Services -->
+<div class="slide">
+  <h2>🗄️ Arc-enabled Data Services：把云数据库带到本地</h2>
+  <div class="grid-2">
+    <div>
+      <h3>当前提供的服务</h3>
+      <ul>
+        <li><strong>SQL Managed Instance (Arc)</strong>：几乎 100% 兼容 Azure SQL MI</li>
+        <li>运行在任何 Arc K8s 集群之上（通过 Data Controller）</li>
+        <li>支持 Directly Connected 模式与 Azure 控制平面交互</li>
+      </ul>
+      <div class="highlight-box warn" style="margin-top:10px;">
+        💡 Directly Connected 模式下，数据仍留在客户集群，只有管理面遥测上报到 Azure，兼顾现代化与合规。
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>为什么有吸引力</h3>
+        <ul>
+          <li><strong>始终最新</strong>：云端能力持续下发到本地</li>
+          <li><strong>自动化运维</strong>：备份、HA、升级、扩缩容开箱即用</li>
+          <li><strong>合规 / 数据主权</strong>：数据完全留在客户机房</li>
+          <li><strong>统一可观测</strong>：指标 / 日志汇总到 Azure Monitor</li>
+        </ul>
+      </div>
+      <div class="highlight-box" style="margin-top:12px;">
+        中国区可用范围以官方文档为准，POC 前请与客户经理确认。
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 14: Arc SQL Server -->
+<div class="slide">
+  <h2>🧮 Arc-enabled SQL Server：现有 SQL Server 的现代化</h2>
+  <div class="grid-2">
+    <div>
+      <h3>面向谁</h3>
+      <ul>
+        <li>已有 <strong>SQL Server 2012 及以上</strong>版本的客户</li>
+        <li>希望统一治理 SQL，但暂不迁移到 Azure SQL</li>
+      </ul>
+      <h3>纳管后获得</h3>
+      <ul>
+        <li>自动化<strong>清单与资产视图</strong></li>
+        <li><strong>最佳实践评估</strong>与漏洞扫描</li>
+        <li><strong>Azure Backup</strong>、<strong>Defender for SQL</strong>、<strong>Azure Monitor</strong></li>
+        <li>可选<strong>付费特性</strong>：Purview、按需启用的高级功能</li>
+      </ul>
+    </div>
+    <div>
+      <div class="card">
+        <h3>💡 许可选择</h3>
+        <ul>
+          <li><strong>已有 SQL 许可</strong>：纳管基础功能免费，付费服务单独计费</li>
+          <li><strong>无许可 / 弹性需求</strong>：可用 <strong>SQL Server PAYG</strong>（按核心小时计费）</li>
+          <li>SA / 订阅许可的客户可解锁更多免费特性</li>
+        </ul>
+      </div>
+      <div class="highlight-box green" style="margin-top:12px;">
+        适合不想动业务架构、但要立刻拿到安全 / 合规 / 可观测收益的客户。
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 15: Unified Governance -->
+<div class="slide">
+  <h2>🛡️ 统一治理：一套工具覆盖全部环境</h2>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Azure Policy</h3>
+      <ul>
+        <li>合规基线（CIS / 等保 / 自定义）</li>
+        <li>审计 + 拒绝 + 自动修复</li>
+        <li>覆盖 Servers、K8s、SQL…</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Azure Monitor</h3>
+      <ul>
+        <li>统一日志 (Log Analytics)</li>
+        <li>统一指标、告警、工作簿</li>
+        <li>VM Insights / Container Insights</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Microsoft Defender for Cloud</h3>
+      <ul>
+        <li>云安全态势管理 (CSPM)</li>
+        <li>工作负载防护 (CWPP)</li>
+        <li>跨环境统一评分与建议</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>身份与访问</h3>
+      <ul>
+        <li>Entra ID 统一身份</li>
+        <li>RBAC 控制到资源 / 操作级别</li>
+        <li>托管身份供 Arc 资源使用</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 16: Section 4 -->
+<div class="slide section-slide">
+  <span class="section-num">04</span>
+  <h2>Azure China 21V 上的 Azure Arc</h2>
+  <div class="section-desc">可用性、网络、合规要点</div>
+</div>
+
+<!-- 17: Availability in China -->
+<div class="slide">
+  <h2>中国区 Arc 服务可用性</h2>
+  <table class="compare-table">
+    <tr><th>能力</th><th>Azure China 21V</th><th>说明</th></tr>
+    <tr><td>Arc-enabled Servers</td><td><span class="badge green">可用</span></td><td>Windows / Linux 全面支持</td></tr>
+    <tr><td>Arc-enabled Kubernetes</td><td><span class="badge green">可用</span></td><td>含 GitOps (Flux) / Policy / Monitor</td></tr>
+    <tr><td>Arc-enabled SQL Server</td><td><span class="badge green">可用</span></td><td>推荐用于 SQL 纳管</td></tr>
+    <tr><td>Arc-enabled Data Services（SQL MI）</td><td><span class="badge orange">部分 / 滞后</span></td><td>落地前建议与客户经理确认最新范围</td></tr>
+    <tr><td>Arc-enabled VMware vSphere / SCVMM</td><td><span class="badge orange">逐步上线</span></td><td>以官方 China Region 文档为准</td></tr>
+    <tr><td>App Services / Functions on Arc K8s</td><td><span class="badge orange">滞后</span></td><td>优先用原生 App Service</td></tr>
+    <tr><td>Defender for Cloud / Policy / Monitor 集成</td><td><span class="badge green">可用</span></td><td>Arc 纳管后可直接启用</td></tr>
+  </table>
+  <div class="highlight-box warn" style="margin-top:14px;">
+    ⚠️ 可用性随时间变化。POC / 立项前请以 <strong>docs.azure.cn</strong> 官方文档 + 当地客户经理确认为准。
+  </div>
+</div>
+
+<!-- 19: Network -->
+<div class="slide">
+  <h2>中国区 Arc 网络接入要求</h2>
+  <div class="grid-2">
+    <div>
+      <h3>出站连接（443 HTTPS）</h3>
+      <ul>
+        <li><code>management.chinacloudapi.cn</code> — ARM</li>
+        <li><code>*.his.arc.azure.cn</code> — Hybrid Identity Service</li>
+        <li><code>*.guestconfiguration.azure.cn</code> — 策略 / 配置</li>
+        <li><code>*.servicebus.chinacloudapi.cn</code> — 远程交互</li>
+        <li><code>login.chinacloudapi.cn</code> — Entra ID</li>
+        <li><code>*.ods / *.oms.opinsights.azure.cn</code> — Log Analytics</li>
+      </ul>
+      <div style="color:var(--muted); font-size:0.9em; margin-top:8px;">完整 FQDN 列表以官方文档为准，不同扩展有额外端点。</div>
+    </div>
+    <div>
+      <h3>连接方式</h3>
+      <ul>
+        <li><strong>直连 Internet</strong>（出站 HTTPS）— 最简单</li>
+        <li><strong>HTTPS 代理</strong> — 企业代理可支持</li>
+        <li><strong>ExpressRoute 到 Azure China</strong> — 私网接入</li>
+        <li><strong>Private Link Scope</strong> — 完全私网化</li>
+      </ul>
+      <div class="highlight-box green" style="margin-top:10px;">
+        生产环境建议：<strong>ExpressRoute + Private Link Scope</strong>，兼顾合规与稳定性。
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 20: Data & Compliance -->
+<div class="slide">
+  <h2>数据边界与合规要点</h2>
+  <div class="grid-2">
+    <div class="card">
+      <h3>🔒 数据保留在哪里</h3>
+      <ul>
+        <li>业务数据<strong>始终留在客户自己的环境</strong></li>
+        <li>只有<strong>元数据 / 心跳 / 配置 / 日志</strong>上报到 Azure China</li>
+        <li>中国区数据落地在<strong>中国境内 21V 数据中心</strong></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🪪 身份与权限</h3>
+      <ul>
+        <li>使用<strong>中国区 Entra ID 租户</strong></li>
+        <li>Arc 资源支持<strong>系统分配托管身份</strong></li>
+        <li>RBAC 到资源 / 操作级，可做最小权限</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>📜 合规框架</h3>
+      <ul>
+        <li>等保、可信云、CCRC 等已覆盖</li>
+        <li>可用 Azure Policy 实现等保基线持续审计</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>⚠️ 常见坑</h3>
+      <ul>
+        <li>误用 Global 端点 → Agent 无法连接</li>
+        <li>忘记注册<strong>资源提供程序 (RP)</strong></li>
+        <li>代理 / 防火墙未放行 Arc 域名</li>
+        <li>Entra ID 租户与订阅不匹配</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 21: Section 5 -->
+<div class="slide section-slide">
+  <span class="section-num">05</span>
+  <h2>典型应用场景与 Onboarding</h2>
+  <div class="section-desc">客户最常见的 4 个落地模式</div>
+</div>
+
+<!-- 22: Scenarios -->
+<div class="slide">
+  <h2>4 个典型落地场景</h2>
+  <div class="grid-2">
+    <div class="card">
+      <h3>① 本地 / 多云服务器统一纳管</h3>
+      <ul>
+        <li>数百 ~ 数千台 Windows / Linux</li>
+        <li>统一合规基线、补丁、EDR</li>
+        <li>起步快、ROI 明显</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>② 分支机构 / 边缘 K8s 治理</h3>
+      <ul>
+        <li>门店、工厂、园区本地集群</li>
+        <li>GitOps 下发应用与配置</li>
+        <li>集中可观测与安全</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>③ 现有 SQL Server 现代化</h3>
+      <ul>
+        <li>存量 SQL 直接纳管</li>
+        <li>清单、漏扫、Backup、Defender</li>
+        <li>为未来升级到 SQL MI Arc 铺路</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>④ 数据主权敏感业务</h3>
+      <ul>
+        <li>数据不能出本地</li>
+        <li>用 Arc Data Services 获得托管能力</li>
+        <li>满足等保 / 行业合规</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 23: Onboarding Flow -->
+<div class="slide">
+  <h2>服务器 Onboarding 流程（5 步）</h2>
+  <div class="flow">
+    <div class="flow-step">① 规划订阅 /<br>资源组 / 区域</div>
+    <span class="flow-arrow">▶</span>
+    <div class="flow-step">② 注册 RP<br><span style="font-size:0.85em;color:var(--muted);">HybridCompute / GuestConfig</span></div>
+    <span class="flow-arrow">▶</span>
+    <div class="flow-step">③ 放行网络出站 FQDN</div>
+    <span class="flow-arrow">▶</span>
+    <div class="flow-step">④ 生成 Onboarding 脚本</div>
+    <span class="flow-arrow">▶</span>
+    <div class="flow-step">⑤ 在目标机器<br>安装 Agent</div>
+  </div>
+  <div class="highlight-box" style="margin-top:12px;">
+    Onboarding 完成后，机器会自动出现在 <strong>portal.azure.cn</strong> → "Azure Arc → Servers"，
+    之后就可以打标签、套策略、装扩展（Monitor / Defender / Update Manager）。
+  </div>
+</div>
+
+<!-- 24: Linux CLI example -->
+<div class="slide">
+  <h2>实操示例：接入一台 Linux 服务器到 Azure China</h2>
+  <div class="code-block"><span class="comment"># 1) 本地登录到 Azure China 云环境</span>
+az cloud set <span class="flag">--name</span> <span class="string">AzureChinaCloud</span>
+az login
+
+<span class="comment"># 2) 注册 Arc 所需的资源提供程序（订阅级，一次性）</span>
+az provider register <span class="flag">--namespace</span> Microsoft.HybridCompute
+az provider register <span class="flag">--namespace</span> Microsoft.GuestConfiguration
+az provider register <span class="flag">--namespace</span> Microsoft.HybridConnectivity
+
+<span class="comment"># 3) 在目标 Linux 机器上安装 Connected Machine Agent</span>
+wget https://aka.ms/azcmagent -O install_linux_azcmagent.sh
+bash install_linux_azcmagent.sh
+
+<span class="comment"># 4) 连接到 Azure China 订阅</span>
+azcmagent connect \
+  <span class="flag">--resource-group</span>   <span class="string">rg-arc-prod</span> \
+  <span class="flag">--tenant-id</span>        <span class="string">&lt;tenant-id&gt;</span> \
+  <span class="flag">--subscription-id</span>  <span class="string">&lt;subscription-id&gt;</span> \
+  <span class="flag">--location</span>         <span class="string">chinanorth3</span> \
+  <span class="flag">--cloud</span>            <span class="string">AzureChinaCloud</span>
+
+<span class="comment"># 5) 验证（应显示 Connected）</span>
+azcmagent show</div>
+</div>
+
+<!-- 25: K8s Onboarding -->
+<div class="slide">
+  <h2>实操示例：接入一个 Kubernetes 集群</h2>
+  <div class="code-block"><span class="comment"># 前提：kubectl 已指向目标集群；已 az login 到 AzureChinaCloud</span>
+
+<span class="comment"># 安装 connectedk8s 扩展</span>
+az extension add <span class="flag">--name</span> connectedk8s
+
+<span class="comment"># 将当前 kubeconfig 对应的集群接入 Azure Arc</span>
+az connectedk8s connect \
+  <span class="flag">--name</span>             <span class="string">edge-k8s-shanghai-01</span> \
+  <span class="flag">--resource-group</span>   <span class="string">rg-arc-k8s</span> \
+  <span class="flag">--location</span>         <span class="string">chinanorth3</span>
+
+<span class="comment"># 启用常用扩展：监控 + GitOps</span>
+az k8s-extension create <span class="flag">-g</span> rg-arc-k8s <span class="flag">-c</span> edge-k8s-shanghai-01 \
+  <span class="flag">--cluster-type</span> connectedClusters \
+  <span class="flag">--extension-type</span> Microsoft.AzureMonitor.Containers \
+  <span class="flag">-n</span> azuremonitor-containers
+
+az k8s-extension create <span class="flag">-g</span> rg-arc-k8s <span class="flag">-c</span> edge-k8s-shanghai-01 \
+  <span class="flag">--cluster-type</span> connectedClusters \
+  <span class="flag">--extension-type</span> microsoft.flux <span class="flag">-n</span> flux</div>
+  <div class="highlight-box green" style="margin-top:12px;">
+    纳管完成后：集群会出现在 Azure 门户"Kubernetes - Azure Arc"中，可在其上下发 GitOps 应用与 Policy。
+  </div>
+</div>
+
+<!-- 26: Section 6 -->
+<div class="slide section-slide">
+  <span class="section-num">06</span>
+  <h2>计费逻辑与举例</h2>
+  <div class="section-desc">控制平面免费 · 增值服务按需付费</div>
+</div>
+
+<!-- 27: Pricing Model -->
+<div class="slide">
+  <h2>Azure Arc 计费逻辑</h2>
+  <div class="grid-2">
+    <div>
+      <h3>🟢 核心控制平面：免费</h3>
+      <ul>
+        <li>资源清单 / 标签 / Resource Graph 查询</li>
+        <li>ARM 管理、RBAC、模板与扩展部署</li>
+        <li>Run Command / SSH Arc / Custom Script</li>
+        <li>VMware / SCVMM VM 生命周期管理（纳管本身免费）</li>
+      </ul>
+      <h3>💰 按使用计费：增值服务</h3>
+      <ul>
+        <li>启用 Defender / Update Manager / Policy Guest Config 等能力时才计费</li>
+        <li>Monitor / Log Analytics 按<strong>日志摄取量 (GB)</strong> 计费</li>
+        <li>Arc SQL / Windows Server PAYG 按<strong>核心小时</strong>计费</li>
+      </ul>
+    </div>
+    <div>
+      <h3>🧾 中国区主要增值服务单价（azure.cn 含税）</h3>
+      <div class="price-callout"><div><div class="label">Defender for Servers Plan 2</div><span class="hint">每月按 744 小时计 ≈ ¥148.8 / 台</span></div><div class="price">¥0.2 / 台·时</div></div>
+      <div class="price-callout"><div><div class="label">Defender for Containers</div><span class="hint">按 K8s 工作节点 vCore 计费</span></div><div class="price">¥0.096 / vCore·时</div></div>
+      <div class="price-callout"><div><div class="label">Defender for SQL（Arc 纳管的 SQL）</div></div><div class="price">¥0.2 / 实例·时</div></div>
+      <div class="price-callout"><div><div class="label">Log Analytics 分析日志（即用即付）</div><span class="hint">100 GB/天承诺层级：¥19.94/GB（15% off）</span></div><div class="price">¥23.4 / GB</div></div>
+      <div class="price-callout"><div><div class="label">Log Analytics 数据保留（超免费期）</div></div><div class="price">¥1.02 / GB·月</div></div>
+      <div style="color:var(--muted); font-size:0.85em; margin-top:6px;">* 价格取自 <code>azure.cn/pricing</code>，含税。Defender for Cloud 中国区计划将于 <strong>2026-08-18</strong> 停用，后续请关注官方公告。</div>
+    </div>
+  </div>
+</div>
+
+<!-- 28: Pricing Examples -->
+<div class="slide">
+  <h2>计费场景举例（中国区 RMB）</h2>
+  <table class="compare-table">
+    <tr><th style="width:28%;">场景</th><th style="width:44%;">计费项</th><th>估算（每月，含税）</th></tr>
+    <tr>
+      <td><strong>场景 A</strong><br>100 台服务器<br>全量安全治理</td>
+      <td>Arc 纳管：免费<br>Defender for Servers P2：¥0.2 × 744h × 100 ≈ ¥14,880<br>（Update Mgr + Policy Guest Config 已含）</td>
+      <td><strong style="color:#fcd34d;">≈ ¥14,880</strong></td>
+    </tr>
+    <tr>
+      <td><strong>场景 B</strong><br>50 台服务器<br>安全 + 日志</td>
+      <td>Defender P2：¥0.2 × 744 × 50 ≈ ¥7,440<br>Log Analytics：平均 5 GB/台/月 → 250 GB × ¥23.4 ≈ ¥5,850</td>
+      <td><strong style="color:#fcd34d;">≈ ¥13,290</strong></td>
+    </tr>
+    <tr>
+      <td><strong>场景 C</strong><br>1 个边缘 K8s 集群<br>16 vCore</td>
+      <td>Arc K8s 纳管：免费<br>Defender for Containers：¥0.096 × 744 × 16 ≈ ¥1,143<br>Container Insights：10 GB × ¥23.4 = ¥234</td>
+      <td><strong style="color:#fcd34d;">≈ ¥1,377</strong></td>
+    </tr>
+    <tr>
+      <td><strong>场景 D</strong><br>1 台 SQL Server<br>8 核，加 Defender</td>
+      <td>Arc 纳管：免费<br>Defender for SQL（Arc 外 SQL）：¥0.152 × 744 × 8 ≈ ¥905</td>
+      <td><strong style="color:#fcd34d;">≈ ¥905</strong></td>
+    </tr>
+    <tr>
+      <td><strong>场景 E</strong><br>已有资产<br>只做合规纳管</td>
+      <td>Arc 纳管 + Policy + 资源清单：<strong>免费</strong><br>仅按需启用单项增值服务</td>
+      <td><strong style="color:#fcd34d;">按启用项计</strong></td>
+    </tr>
+  </table>
+  <div class="highlight-box warn" style="margin-top:10px;">
+    💡 关键原则：<strong>"纳管免费，能力按需付费"</strong>。最终以 <strong>portal.azure.cn → 成本管理 + 计费</strong>或 <strong>azure.cn/pricing</strong> 为准。Defender for Cloud 中国区计划将于 <strong>2026-08-18</strong> 停用，需关注后续安全能力替代方案。
+  </div>
+</div>
+
+<!-- 29: Best Practices + Roadmap -->
+<div class="slide">
+  <h2>落地最佳实践与建议路径</h2>
+  <div class="grid-2">
+    <div>
+      <h3>🚀 规模化接入</h3>
+      <ul>
+        <li>用<strong>脚本 / Ansible / SCCM / Intune</strong> 批量分发 Agent</li>
+        <li>服务主体 + 短期 Onboarding 凭据</li>
+        <li>接入失败要有重试与告警</li>
+      </ul>
+      <h3>🛡️ 策略与安全</h3>
+      <ul>
+        <li>Policy 从<strong>"Audit" 起步</strong>，再切 Deny</li>
+        <li>生产用 <strong>Private Link Scope + ExpressRoute</strong></li>
+        <li>统一 Log Analytics 工作区 + 心跳告警</li>
+      </ul>
+    </div>
+    <div>
+      <h3>📈 建议的落地路径</h3>
+      <div class="flow" style="flex-direction:column; align-items:stretch; gap:10px; margin:10px 0;">
+        <div class="flow-step">Phase 1 · POC &nbsp;<span style="color:var(--muted); font-size:0.88em;">10~20 台 / 1 集群</span></div>
+        <div class="flow-step">Phase 2 · 试点 &nbsp;<span style="color:var(--muted); font-size:0.88em;">+Policy +Monitor</span></div>
+        <div class="flow-step">Phase 3 · 规模推广 &nbsp;<span style="color:var(--muted); font-size:0.88em;">+Defender +Update Mgr</span></div>
+        <div class="flow-step">Phase 4 · 数据现代化 &nbsp;<span style="color:var(--muted); font-size:0.88em;">Arc SQL / Data Services</span></div>
+      </div>
+      <div class="highlight-box green">
+        优先拿下<strong>合规报表、补丁管理、统一监控</strong>三个快速收益点。
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 30: QA -->
+<div class="slide title-slide">
+  <h1>🙋 Q & A</h1>
+  <div class="speaker">
+    <div class="name">马腾</div>
+    <div class="role">Solution Engineer · 微软（中国）有限公司</div>
+  </div>
+  <div style="margin-top:32px; color:var(--muted); text-align:center; line-height:1.9;">
+    参考：<strong>docs.azure.cn/zh-cn/azure-arc/</strong> · portal.azure.cn · azure.cn/pricing<br>
+    <span style="font-size:0.9em;">提示：← → 翻页 · F 全屏 · Esc 退出</span>
+  </div>
+</div>
+
+<div class="nav">
+  <button id="prevBtn" onclick="navigate(-1)" title="上一页">◂</button>
+  <button id="nextBtn" onclick="navigate(1)" title="下一页">▸</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  let current = 0;
+
+  function showSlide(n) {
+    slides[current].classList.remove('active');
+    current = Math.max(0, Math.min(n, slides.length - 1));
+    slides[current].classList.add('active');
+    updateUI();
+  }
+  function navigate(dir) { showSlide(current + dir); }
+  function updateUI() {
+    document.getElementById('prevBtn').disabled = current === 0;
+    document.getElementById('nextBtn').disabled = current === slides.length - 1;
+    document.getElementById('pageNum').textContent = `${current + 1} / ${slides.length}`;
+    document.getElementById('progress').style.width = `${((current + 1) / slides.length) * 100}%`;
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); navigate(1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); navigate(-1); }
+    else if (e.key === 'Home') { e.preventDefault(); showSlide(0); }
+    else if (e.key === 'End')  { e.preventDefault(); showSlide(slides.length - 1); }
+    else if (e.key === 'f' || e.key === 'F') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+  });
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) navigate(diff > 0 ? 1 : -1);
+  });
+  updateUI();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+.env
+*.rendered.sh
+*.local.sh
+.DS_Store
+id_ed25519*
+id_rsa*
+*.pem
+*.key
+*.pfx
+.vscode/
