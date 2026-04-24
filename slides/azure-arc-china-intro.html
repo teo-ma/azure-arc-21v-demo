@@ -750,24 +750,6 @@
   <div class="section-desc">可用性、网络、合规要点</div>
 </div>
 
-<!-- 17: Availability in China -->
-<div class="slide">
-  <h2>中国区 Arc 服务可用性</h2>
-  <table class="compare-table">
-    <tr><th>能力</th><th>Azure China 21V</th><th>说明</th></tr>
-    <tr><td>Arc-enabled Servers</td><td><span class="badge green">可用</span></td><td>Windows / Linux 全面支持</td></tr>
-    <tr><td>Arc-enabled Kubernetes</td><td><span class="badge green">可用</span></td><td>含 GitOps (Flux) / Policy / Monitor</td></tr>
-    <tr><td>Arc-enabled SQL Server</td><td><span class="badge green">可用</span></td><td>推荐用于 SQL 纳管</td></tr>
-    <tr><td>Arc-enabled Data Services（SQL MI）</td><td><span class="badge orange">部分 / 滞后</span></td><td>落地前建议与客户经理确认最新范围</td></tr>
-    <tr><td>Arc-enabled VMware vSphere / SCVMM</td><td><span class="badge orange">逐步上线</span></td><td>以官方 China Region 文档为准</td></tr>
-    <tr><td>App Services / Functions on Arc K8s</td><td><span class="badge orange">滞后</span></td><td>优先用原生 App Service</td></tr>
-    <tr><td>Defender for Cloud / Policy / Monitor 集成</td><td><span class="badge green">可用</span></td><td>Arc 纳管后可直接启用</td></tr>
-  </table>
-  <div class="highlight-box warn" style="margin-top:14px;">
-    ⚠️ 可用性随时间变化。POC / 立项前请以 <strong>docs.azure.cn</strong> 官方文档 + 当地客户经理确认为准。
-  </div>
-</div>
-
 <!-- 19: Network -->
 <div class="slide">
   <h2>中国区 Arc 网络接入要求</h2>
@@ -1067,7 +1049,30 @@ az k8s-extension create <span class="flag">-g</span> rg-arc-k8s <span class="fla
   </div>
 </div>
 
-<!-- 30: QA -->
+<!-- 30: Key Takeaways -->
+<div class="slide">
+  <h2>核心价值总结</h2>
+  <div style="display:flex; flex-direction:column; gap:18px; margin-top:20px;">
+    <div class="highlight-box green" style="font-size:1.15em; line-height:1.7;">
+      <span style="font-size:1.6em; vertical-align:middle; margin-right:10px;">💡</span>
+      <strong>"将非 Azure 资源投影到 Azure 的控制平面。"</strong>
+    </div>
+    <div class="highlight-box" style="font-size:1.15em; line-height:1.7;">
+      <span style="font-size:1.6em; vertical-align:middle; margin-right:10px;">🛡️</span>
+      <strong>"你已有的 Azure 能力（RBAC / Policy / Monitor / Log Analytics）现在覆盖到你的数据中心。"</strong>
+    </div>
+    <div class="highlight-box warn" style="font-size:1.15em; line-height:1.7;">
+      <span style="font-size:1.6em; vertical-align:middle; margin-right:10px;">🇨🇳</span>
+      <strong>"中国区 Arc Server + K8s + SQL 均已 GA，Data Services 预览中。"</strong>
+    </div>
+    <div class="highlight-box green" style="font-size:1.15em; line-height:1.7;">
+      <span style="font-size:1.6em; vertical-align:middle; margin-right:10px;">🎯</span>
+      <strong>"不改变你的工作负载位置，只改变你管理它的方式。"</strong>
+    </div>
+  </div>
+</div>
+
+<!-- 31: QA -->
 <div class="slide title-slide">
   <h1>🙋 Q & A</h1>
   <div class="speaker">
